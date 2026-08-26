@@ -95,16 +95,16 @@ No reverse proxy or public exposure needed. NetBird already gives every peer an 
 
    This shows the Pi's NetBird overlay IP (typically in the `100.x.x.x` range) and, if your NetBird setup has DNS enabled, a resolvable peer hostname too — both are also visible in the NetBird admin dashboard's peer list.
 
-5. **Peers connect** by running the NetBird client themselves, joining the same network, then visiting `http://<pi-netbird-ip>:8080` (or the hostname, e.g. `http://raspberrypi.netbird.cloud:8080`) in a browser. No port forwarding, no domain, no cert — the tunnel *is* the security boundary for transport, and the passphrase is the security boundary for each file.
+5. **Peers connect** by running the NetBird client themselves, joining the same network, then visiting `http://<pi-netbird-ip>:8081` (or the hostname, e.g. `http://raspberrypi.netbird.cloud:8081`) in a browser. No port forwarding, no domain, no cert — the tunnel *is* the security boundary for transport, and the passphrase is the security boundary for each file.
 
-   (Port `8080` on the host, not `8000` — `docker-compose.yml` maps `8080:8000` since `8000` is commonly already taken by Pi-hole's admin interface on a Pi running Pi-hole. Change the host side of that mapping if `8080` is also taken on your setup.)
+   (Port `8081` on the host, not `8000` — `docker-compose.yml` maps `8081:8000`. `8000` and `8080` are both commonly already taken on a Pi running Pi-hole/Nginx Proxy Manager. If `8081` is also taken on your setup, find a free one with: `for p in 8080 8081 8181 8443 9000 9080 18080; do sudo ss -tln | grep -q ":$p " || { echo "$p is free"; break; }; done`, then update the host side of the `ports:` mapping to match.)
 
-6. **Optional extra isolation:** restrict port 8080 to only the NetBird interface so it's unreachable even from your regular LAN:
+6. **Optional extra isolation:** restrict port 8081 to only the NetBird interface so it's unreachable even from your regular LAN:
 
    ```bash
    sudo apt install ufw
-   sudo ufw allow in on wt0 to any port 8080
-   sudo ufw deny 8080
+   sudo ufw allow in on wt0 to any port 8081
+   sudo ufw deny 8081
    sudo ufw enable
    ```
 
