@@ -3,6 +3,34 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function copyText(text) {
+    // navigator.clipboard only exists in secure contexts (HTTPS or
+    // localhost). This app is often reached over plain HTTP on a private
+    // network (e.g. a NetBird tunnel), so fall back to the older
+    // execCommand path when the Clipboard API isn't available.
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => copyTextFallback(text));
+      return;
+    }
+    copyTextFallback(text);
+  }
+
+  function copyTextFallback(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {
+      /* ignore */
+    }
+    document.body.removeChild(ta);
+  }
+
   const ICON_EYE =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' +
@@ -162,7 +190,7 @@
     btn.classList.add("spin");
   });
   $("copy-pass-inline").addEventListener("click", (e) => {
-    navigator.clipboard.writeText($("passphrase").value);
+    copyText($("passphrase").value);
     showCopiedToast(e.currentTarget);
   });
 
@@ -178,11 +206,11 @@
   });
 
   $("copy-link").addEventListener("click", (e) => {
-    navigator.clipboard.writeText($("result-link").textContent);
+    copyText($("result-link").textContent);
     showCopiedToast(e.currentTarget);
   });
   $("copy-pass").addEventListener("click", (e) => {
-    navigator.clipboard.writeText($("result-pass").textContent);
+    copyText($("result-pass").textContent);
     showCopiedToast(e.currentTarget);
   });
 
