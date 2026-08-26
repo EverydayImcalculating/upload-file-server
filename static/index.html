@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Upload</title>
+  <meta name="referrer" content="no-referrer" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="brand-title">Upload Server</h1>
+
+    <div class="card">
+      <div class="field">
+        <label>File</label>
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-empty" id="dropzone-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="26" height="26">
+              <path d="M12 16V4M12 4 7 9M12 4l5 5"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+            <div>Drop a file, or click to browse</div>
+          </div>
+          <div class="dropzone-file" id="dropzone-file">
+            <div class="file-pill">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+              </svg>
+              <span class="name" id="file-name"></span>
+              <span class="size" id="file-size"></span>
+              <button type="button" class="file-remove" id="file-remove" title="Remove">✕</button>
+            </div>
+          </div>
+          <input type="file" id="file-input" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="passphrase">Passphrase</label>
+        <div class="pass-row">
+          <input type="text" id="passphrase" autocomplete="off" placeholder="Share this separately" />
+          <button type="button" class="icon-btn" id="copy-pass-inline" title="Copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="toggle-pass" title="Show/hide"></button>
+          <button type="button" class="icon-btn" id="gen-pass" title="Generate strong passphrase">⟳</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="expiry">Expires after</label>
+        <select id="expiry">
+          <option value="1">1 hour</option>
+          <option value="24">24 hours</option>
+          <option value="168" selected>7 days</option>
+          <option value="720">30 days</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" id="upload-btn">Upload</button>
+      <div class="progress" id="upload-progress"><div class="progress-bar" id="upload-progress-bar"></div></div>
+      <div class="error" id="upload-error"></div>
+
+      <button type="button" class="btn-secondary" id="show-result-btn">Show link</button>
+      <div class="result" id="upload-result">
+        <div class="row">
+          <div class="mono" id="result-link"></div>
+          <button type="button" class="icon-btn copy" id="copy-link" title="Copy link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+        </div>
+        <div class="row">
+          <div class="mono" id="result-pass"></div>
+          <button type="button" class="icon-btn copy" id="copy-pass" title="Copy passphrase">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+        </div>
+        <div class="hint">Send the link and passphrase separately.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
