@@ -2,6 +2,16 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+  const ID_RE = /[0-9a-f]{32}/i;
+
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      tab.classList.add("active");
+      $(`panel-${tab.dataset.tab}`).classList.add("active");
+    });
+  });
 
   function copyText(text) {
     // navigator.clipboard only exists in secure contexts (HTTPS or
@@ -247,7 +257,7 @@
       let data;
       try { data = JSON.parse(xhr.responseText); } catch { data = {}; }
       if (xhr.status >= 200 && xhr.status < 300) {
-        const link = `${location.origin}/api/files/${data.id}/download`;
+        const link = `${location.origin}/#d/${data.id}`;
         $("result-link").textContent = link;
         $("result-pass").textContent = passphrase;
         $("upload-result").classList.remove("show");
@@ -270,4 +280,83 @@
     };
     xhr.send(form);
   });
+
+  // ---- download ----
+  $("dl-toggle-pass").addEventListener("click", (e) => {
+    const inp = $("dl-pass");
+    const hidden = inp.type === "password";
+    inp.type = hidden ? "text" : "password";
+    e.currentTarget.innerHTML = hidden ? ICON_EYE_OFF : ICON_EYE;
+  });
+  $("dl-toggle-pass").innerHTML = ICON_EYE_OFF;
+
+  function parseFilename(disposition) {
+    if (!disposition) return "download";
+    const star = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+    if (star) return decodeURIComponent(star[1]);
+    const plain = disposition.match(/filename="?([^"; ]+)"?/i);
+    return plain ? plain[1] : "download";
+  }
+
+  $("download-btn").addEventListener("click", () => {
+    const errEl = $("download-error");
+    hideError(errEl);
+
+    const raw = $("dl-id").value.trim();
+    const match = raw.match(ID_RE);
+    const passphrase = $("dl-pass").value;
+
+    if (!match) return showError(errEl, "Enter a valid file link or ID.");
+    if (!passphrase) return showError(errEl, "Passphrase is required.");
+
+    const fileId = match[0].toLowerCase();
+    const btn = $("download-btn");
+    const progress = $("dl-progress");
+    const bar = $("dl-progress-bar");
+    btn.disabled = true;
+    progress.classList.add("show");
+    bar.style.width = "0%";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", `/api/files/${fileId}/download`);
+    xhr.setRequestHeader("X-Passphrase", passphrase);
+    xhr.responseType = "blob";
+    xhr.addEventListener("progress", (e) => {
+      if (e.lengthComputable) bar.style.width = `${(e.loaded / e.total) * 100}%`;
+    });
+    xhr.onload = async () => {
+      btn.disabled = false;
+      progress.classList.remove("show");
+      if (xhr.status >= 200 && xhr.status < 300) {
+        const filename = parseFilename(xhr.getResponseHeader("Content-Disposition"));
+        const url = URL.createObjectURL(xhr.response);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } else {
+        let detail = `Download failed (${xhr.status}).`;
+        try {
+          const text = await xhr.response.text();
+          detail = JSON.parse(text).detail || detail;
+        } catch { /* ignore */ }
+        showError(errEl, detail);
+      }
+    };
+    xhr.onerror = () => {
+      btn.disabled = false;
+      progress.classList.remove("show");
+      showError(errEl, "Network error during download.");
+    };
+    xhr.send();
+  });
+
+  // Deep link: #d/<id>
+  if (location.hash.startsWith("#d/")) {
+    document.querySelector('.tab[data-tab="download"]').click();
+    $("dl-id").value = location.hash.slice(3);
+  }
 })();

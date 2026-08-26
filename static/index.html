@@ -13,6 +13,13 @@
     <h1 class="brand-title">Upload Server</h1>
 
     <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="upload">Upload</button>
+        <button class="tab" data-tab="download">Download</button>
+      </div>
+
+      <!-- UPLOAD -->
+      <section class="panel active" id="panel-upload">
       <div class="field">
         <label>File</label>
         <div class="dropzone" id="dropzone">
@@ -89,6 +96,25 @@
         </div>
         <div class="hint">Send the link and passphrase separately.</div>
       </div>
+      </section>
+
+      <!-- DOWNLOAD -->
+      <section class="panel" id="panel-download">
+        <div class="field">
+          <label for="dl-id">File link or ID</label>
+          <input type="text" id="dl-id" autocomplete="off" placeholder="Paste link or ID" />
+        </div>
+        <div class="field">
+          <label for="dl-pass">Passphrase</label>
+          <div class="pass-row">
+            <input type="password" id="dl-pass" autocomplete="off" placeholder="Enter passphrase" />
+            <button type="button" class="icon-btn" id="dl-toggle-pass" title="Show/hide"></button>
+          </div>
+        </div>
+        <button class="btn-primary" id="download-btn">Download</button>
+        <div class="progress" id="dl-progress"><div class="progress-bar" id="dl-progress-bar"></div></div>
+        <div class="error" id="download-error"></div>
+      </section>
     </div>
   </div>
 
