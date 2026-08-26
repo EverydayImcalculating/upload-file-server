@@ -78,11 +78,14 @@ No reverse proxy or public exposure needed. NetBird already gives every peer an 
 
    (This avoids needing `sudo` on the Pi — the throwaway container does the chown as root internally.)
 
-3. **Build & run:**
+3. **Run.** A prebuilt `linux/arm64` image is published at `f4th/upload-server:latest`, so the Pi doesn't need to build anything (skips any `apt-get`-during-build DNS headaches on constrained networks):
 
    ```bash
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
    ```
+
+   To build from source on the Pi instead (e.g. for local edits), use `docker compose up -d --build` — this overwrites the local `f4th/upload-server:latest` tag with a Pi-built image instead of pulling.
 
 4. **Find the Pi's NetBird address.** On the Pi (with the NetBird client installed and connected):
 

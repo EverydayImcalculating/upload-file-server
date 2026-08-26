@@ -1,7 +1,7 @@
 services:
   secure-upload:
     build: .
-    image: secure-upload:latest
+    image: f4th/upload-server:latest
     container_name: secure-upload
     restart: unless-stopped
     env_file: .env
