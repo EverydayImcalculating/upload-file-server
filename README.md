@@ -43,13 +43,20 @@ Additional hardening: strict CSP (`default-src 'self'`, no inline scripts), `X-F
 
 No reverse proxy or public exposure needed. NetBird already gives every peer an encrypted WireGuard tunnel and a private overlay IP — the app just needs to listen on the Pi, and peers connect straight to it over that tunnel.
 
-1. **Get the project onto the Pi.** From your dev machine:
+1. **Get the project onto the Pi.** SSH into the Pi and clone it directly from GitHub:
 
    ```bash
-   rsync -av --exclude .venv --exclude data ~/secure-upload/ pi@<pi-lan-ip>:~/secure-upload/
+   git clone https://github.com/EverydayImcalculating/upload-file-server.git ~/secure-upload
+   cd ~/secure-upload
    ```
 
-   (or `git clone` it there if it's in a repo). Build **on the Pi itself** rather than cross-building — `python:3.12-slim` has native `arm64`/`armv7` images, so a plain `docker build` on the Pi just works without any `buildx --platform` juggling.
+   If you're actively editing locally instead, `rsync` your working copy over as an alternative:
+
+   ```bash
+   rsync -av --exclude .venv --exclude data --exclude .git ~/secure-upload/ pi@<pi-lan-ip>:~/secure-upload/
+   ```
+
+   Either way, build **on the Pi itself** rather than cross-building — `python:3.12-slim` has native `arm64`/`armv7` images, so a plain `docker build` on the Pi just works without any `buildx --platform` juggling.
 
 2. **Configure.** On the Pi:
 
